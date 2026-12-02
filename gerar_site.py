@@ -714,8 +714,12 @@ def gerar_paginas_clientes(
             limpar_texto(valor).casefold() == chave for valor in df[coluna]
         )
         caminho_logo = caminho_logo_cliente(chave, pasta)
+        if caminho_logo.startswith("http://") or caminho_logo.startswith("https://"):
+            caminho_logo_html = caminho_logo
+        else:
+            caminho_logo_html = "../" + caminho_logo.lstrip("/")
         logo_html = (
-            f'<img class="logo-cliente" src="{html.escape(caminho_logo, quote=True)}" '
+            f'<img class="logo-cliente" src="{html.escape(caminho_logo_html, quote=True)}" '
             f'alt="Logo {html.escape(cliente, quote=True)}" loading="lazy">'
         )
         cards_clientes += f"""
@@ -731,7 +735,8 @@ def gerar_paginas_clientes(
         "Clientes cadastrados",
         "Selecione um cliente para visualizar somente os equipamentos vinculados a ele.",
         cards_clientes,
-        f"{PASTA_ATIVOS}/css/style.css",
+        f"../{PASTA_ATIVOS}/css/style.css",
+        '<a class="botao secundario" href="../index.html">Voltar para todos os equipamentos</a>',
     )
     pasta_clientes = BASE_DIR / "clientes"
     pasta_clientes.mkdir(parents=True, exist_ok=True)
