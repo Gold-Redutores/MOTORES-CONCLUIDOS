@@ -373,6 +373,9 @@ def gerar_index_principal(df):
     <section class="card">
       <h2>Equipamentos cadastrados</h2>
       <p>Digite a TAG, modelo, tipo ou local para localizar o equipamento.</p>
+      <div class="botoes">
+        <a class="botao secundario" href="clientes/index.html">Ver por cliente</a>
+      </div>
       <input class="busca" id="busca" type="text" placeholder="Exemplo: ME-631011, motoredutor, WEG...">
     </section>
 
@@ -716,7 +719,7 @@ def gerar_paginas_clientes(
             f'alt="Logo {html.escape(cliente, quote=True)}" loading="lazy">'
         )
         cards_clientes += f"""
-      <a class="equipamento-card" href="clientes/{html.escape(pasta, quote=True)}/index.html">
+      <a class="equipamento-card" href="{html.escape(pasta, quote=True)}/index.html">
         {logo_html}
         <strong>{html.escape(cliente)}</strong>
         <span>{quantidade} equipamento(s)</span>
@@ -730,7 +733,9 @@ def gerar_paginas_clientes(
         cards_clientes,
         f"{PASTA_ATIVOS}/css/style.css",
     )
-    (BASE_DIR / "index.html").write_text(index_clientes, encoding="utf-8")
+    pasta_clientes = BASE_DIR / "clientes"
+    pasta_clientes.mkdir(parents=True, exist_ok=True)
+    (pasta_clientes / "index.html").write_text(index_clientes, encoding="utf-8")
 
     for chave, (cliente, pasta) in clientes.items():
         equipamentos_cliente = df[
@@ -773,6 +778,10 @@ def main(somente_clientes=False, buscar_logos=False):
             atualizar_paginas_equipamento=True,
             buscar_logos=buscar_logos,
         )
+        (BASE_DIR / "index.html").write_text(
+            gerar_index_principal(df),
+            encoding="utf-8",
+        )
         builtins.print(f"Página inicial criada: index.html ({total_clientes} clientes).")
         return
 
@@ -809,6 +818,10 @@ def main(somente_clientes=False, buscar_logos=False):
         total += 1
 
     total_clientes = gerar_paginas_clientes(df, buscar_logos=buscar_logos)
+    (BASE_DIR / "index.html").write_text(
+        gerar_index_principal(df),
+        encoding="utf-8",
+    )
 
     builtins.print(f"Concluído: {total} páginas criadas.")
     builtins.print(f"QR Codes salvos em {PASTA_QRCODES.relative_to(BASE_DIR)}")
