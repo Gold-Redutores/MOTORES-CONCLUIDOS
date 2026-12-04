@@ -263,8 +263,14 @@ def gerar_html_equipamento(dados):
 """
 
 
-def gerar_index_principal(df):
+def gerar_index_principal(
+    df,
+    caminho_equipamentos="equipamentos/",
+    caminho_css=None,
+):
     cards = ""
+    if caminho_css is None:
+        caminho_css = f"{PASTA_ATIVOS}/css/style.css"
 
     for _, row in df.iterrows():
         tag = limpar_texto(row.get("TAG", ""))
@@ -284,7 +290,7 @@ def gerar_index_principal(df):
             foto = f'<img class="mini-foto" src="{html.escape(caminho_foto, quote=True)}" alt="Foto {html.escape(tag, quote=True)}" loading="lazy">'
 
         cards += f"""
-      <a class="equipamento-card" href="equipamentos/{html.escape(tag_pasta)}/index.html" data-busca="{html.escape(busca)}">
+      <a class="equipamento-card" href="{html.escape(caminho_equipamentos)}{html.escape(tag_pasta)}/index.html" data-busca="{html.escape(busca)}">
         {foto}
         <strong>{html.escape(tag)}</strong>
         <span>{html.escape(tipo)}</span>
@@ -301,7 +307,7 @@ def gerar_index_principal(df):
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Data Book Digital - Equipamentos</title>
-  <link rel="stylesheet" href="{PASTA_ATIVOS}/css/style.css">
+  <link rel="stylesheet" href="{html.escape(caminho_css, quote=True)}">
   <style>
     /* Estilos Integrados do Pure CSS3 Slider - Copiado do Relatório */
     .header-slider-wrapper {{ position: sticky; top: 0; z-index: 1000; }}
@@ -399,6 +405,23 @@ def gerar_index_principal(df):
     }});
   </script>
 
+</body>
+</html>
+"""
+
+
+def gerar_redirecionamento_clientes():
+    return """<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="refresh" content="0; url=clientes/index.html">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Data Book Digital - Clientes</title>
+  <script>window.location.replace("clientes/index.html");</script>
+</head>
+<body>
+  <p>Redirecionando para a lista de clientes...</p>
 </body>
 </html>
 """
@@ -736,7 +759,7 @@ def gerar_paginas_clientes(
         "Selecione um cliente para visualizar somente os equipamentos vinculados a ele.",
         cards_clientes,
         f"../{PASTA_ATIVOS}/css/style.css",
-        '<a class="botao secundario" href="../index.html">Voltar para todos os equipamentos</a>',
+        '<a class="botao secundario" href="../equipamentos/index.html">Ver todos os equipamentos</a>',
     )
     pasta_clientes = BASE_DIR / "clientes"
     pasta_clientes.mkdir(parents=True, exist_ok=True)
@@ -747,7 +770,7 @@ def gerar_paginas_clientes(
             df[coluna].map(limpar_texto).str.casefold() == chave
         ]
         cards = cartoes_equipamentos(equipamentos_cliente, links_relativos=True)
-        voltar = '<a class="botao secundario" href="../../index.html">Voltar para lista geral</a>'
+        voltar = '<a class="botao secundario" href="../../equipamentos/index.html">Ver todos os equipamentos</a>'
         pagina = gerar_pagina_indice(
             cliente,
             "Equipamentos cadastrados",
@@ -783,11 +806,20 @@ def main(somente_clientes=False, buscar_logos=False):
             atualizar_paginas_equipamento=True,
             buscar_logos=buscar_logos,
         )
-        (BASE_DIR / "index.html").write_text(
-            gerar_index_principal(df),
+        PASTA_EQUIPAMENTOS.mkdir(parents=True, exist_ok=True)
+        (PASTA_EQUIPAMENTOS / "index.html").write_text(
+            gerar_index_principal(
+                df,
+                caminho_equipamentos="",
+                caminho_css=f"../{PASTA_ATIVOS}/css/style.css",
+            ),
             encoding="utf-8",
         )
-        builtins.print(f"Página inicial criada: index.html ({total_clientes} clientes).")
+        (BASE_DIR / "index.html").write_text(
+            gerar_redirecionamento_clientes(),
+            encoding="utf-8",
+        )
+        builtins.print(f"Página inicial criada para clientes: index.html ({total_clientes} clientes).")
         return
 
     PASTA_EQUIPAMENTOS.mkdir(exist_ok=True)
@@ -823,14 +855,22 @@ def main(somente_clientes=False, buscar_logos=False):
         total += 1
 
     total_clientes = gerar_paginas_clientes(df, buscar_logos=buscar_logos)
+    (PASTA_EQUIPAMENTOS / "index.html").write_text(
+        gerar_index_principal(
+            df,
+            caminho_equipamentos="",
+            caminho_css=f"../{PASTA_ATIVOS}/css/style.css",
+        ),
+        encoding="utf-8",
+    )
     (BASE_DIR / "index.html").write_text(
-        gerar_index_principal(df),
+        gerar_redirecionamento_clientes(),
         encoding="utf-8",
     )
 
     builtins.print(f"Concluído: {total} páginas criadas.")
     builtins.print(f"QR Codes salvos em {PASTA_QRCODES.relative_to(BASE_DIR)}")
-    builtins.print(f"Página inicial criada: index.html ({total_clientes} clientes).")
+    builtins.print(f"Página inicial criada para clientes: index.html ({total_clientes} clientes).")
 
 
 if __name__ == "__main__":
