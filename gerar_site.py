@@ -410,21 +410,26 @@ def gerar_index_principal(
 """
 
 
-def gerar_redirecionamento_clientes():
+def gerar_redirecionamento_clientes(destino="clientes/index.html", absoluto=False):
+    url_meta = destino
+    url_js = destino
+    if absoluto:
+        url_meta = BASE_URL.rstrip("/") + "/clientes/index.html"
+        url_js = url_meta
     return """<!DOCTYPE html>
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8">
-  <meta http-equiv="refresh" content="0; url=clientes/index.html">
+  <meta http-equiv="refresh" content="0; url={url_meta}">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Data Book Digital - Clientes</title>
-  <script>window.location.replace("clientes/index.html");</script>
+  <script>window.location.replace({url_js!r});</script>
 </head>
 <body>
   <p>Redirecionando para a lista de clientes...</p>
 </body>
 </html>
-"""
+""".format(url_meta=html.escape(url_meta, quote=True), url_js=url_js)
 
 
 def coluna_cliente(df):
@@ -819,6 +824,10 @@ def main(somente_clientes=False, buscar_logos=False):
             gerar_redirecionamento_clientes(),
             encoding="utf-8",
         )
+        (BASE_DIR / "404.html").write_text(
+            gerar_redirecionamento_clientes(absoluto=True),
+            encoding="utf-8",
+        )
         builtins.print(f"Página inicial criada para clientes: index.html ({total_clientes} clientes).")
         return
 
@@ -865,6 +874,10 @@ def main(somente_clientes=False, buscar_logos=False):
     )
     (BASE_DIR / "index.html").write_text(
         gerar_redirecionamento_clientes(),
+        encoding="utf-8",
+    )
+    (BASE_DIR / "404.html").write_text(
+        gerar_redirecionamento_clientes(absoluto=True),
         encoding="utf-8",
     )
 
