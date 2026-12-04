@@ -205,6 +205,9 @@ def gerar_html_equipamento(dados):
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8">
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+  <meta http-equiv="Pragma" content="no-cache">
+  <meta http-equiv="Expires" content="0">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Mini Data Book - {html.escape(tag)}</title>
   <link rel="stylesheet" href="../../{PASTA_ATIVOS}/css/style.css">
@@ -305,6 +308,9 @@ def gerar_index_principal(
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8">
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+  <meta http-equiv="Pragma" content="no-cache">
+  <meta http-equiv="Expires" content="0">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Data Book Digital - Equipamentos</title>
   <link rel="stylesheet" href="{html.escape(caminho_css, quote=True)}">
@@ -421,6 +427,9 @@ def gerar_redirecionamento_clientes(destino="clientes/index.html", absoluto=Fals
 <head>
   <meta charset="UTF-8">
   <meta http-equiv="refresh" content="0; url={url_meta}">
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+  <meta http-equiv="Pragma" content="no-cache">
+  <meta http-equiv="Expires" content="0">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Data Book Digital - Clientes</title>
   <script>window.location.replace({url_js!r});</script>
@@ -668,6 +677,9 @@ def gerar_pagina_indice(titulo, titulo_secao, descricao, cards, caminho_css, bot
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8">
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+  <meta http-equiv="Pragma" content="no-cache">
+  <meta http-equiv="Expires" content="0">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Data Book Digital - {html.escape(titulo)}</title>
   <link rel="stylesheet" href="{html.escape(caminho_css, quote=True)}">
