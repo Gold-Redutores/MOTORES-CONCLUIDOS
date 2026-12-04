@@ -775,7 +775,7 @@ def gerar_paginas_clientes(
             df[coluna].map(limpar_texto).str.casefold() == chave
         ]
         cards = cartoes_equipamentos(equipamentos_cliente, links_relativos=True)
-        voltar = '<a class="botao secundario" href="../../equipamentos/index.html">Ver todos os equipamentos</a>'
+        voltar = '<a class="botao secundario" href="../index.html">Voltar para lista de clientes</a>'
         pagina = gerar_pagina_indice(
             cliente,
             "Equipamentos cadastrados",
