@@ -37,6 +37,8 @@ jobs:
         run: |
           mkdir site
           cp index.html site/
+          cp 404.html site/
+          touch site/.nojekyll
           cp -R clientes equipamentos site/
           if [ -d Ativos ]; then
             cp -R Ativos site/
